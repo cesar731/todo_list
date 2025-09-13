@@ -6,7 +6,7 @@ const Filter = ({ setFilter }) => {
     <div>
       <input
         type="text"
-        placeholder="Buscar tareas..."
+        placeholder="Buscar tareas"
         onChange={(e) => setFilter(e.target.value)}
       />
     </div>

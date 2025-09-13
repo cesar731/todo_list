@@ -1,47 +1,41 @@
-import { createContext, useContext, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+// src/context/AuthContext.jsx
+import { createContext, useContext, useState } from 'react';
 
-const AuthContext = createContext(null)
+const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
+export const useAuth = () => {
+  return useContext(AuthContext);
+};
 
-  const navigate = useNavigate()
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
 
   const login = (username, password) => {
-    const ok = username.trim() === 'admin' && password === '1234'
+    // Definimos dos usuarios con contraseñas fijas
+    const users = [
+      { username: 'admin', password: 'admin123' },
+      { username: 'usuario', password: 'user123' },
+    ];
 
-    if (!ok) return { ok: false, message: 'credenciales inválidas' }
+    const foundUser = users.find(
+      (user) => user.username === username && user.password === password
+    );
 
-    const session = { username, name: 'Administrador' }
+    if (foundUser) {
+      setUser(foundUser);
+      return { ok: true };
+    }
 
-    setUser(session)
-
-    navigate('/usuarios', { replace: true })
-
-    return { ok: true }
-  }
+    return { ok: false, message: 'Credenciales incorrectas' };
+  };
 
   const logout = () => {
-    setUser(null)
-    navigate('/login', { replace: true })
-  }
+    setUser(null);
+  };
 
-  const value = useMemo(
-    () => ({
-      user,
-      isAuthenticated: !!user,
-      login,
-      logout,
-    }),
-    [user]
-  )
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth debe usarse dentro de <AuthProvider>')
-  return ctx
-}
+  return (
+    <AuthContext.Provider value={{ user, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};

@@ -1,13 +1,18 @@
-import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
+// src/components/PrivateRouter.jsx
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-export default function PrivateRouter({ children }) {
-  const { isAuthenticated } = useAuth();
-  const location = useLocation();
+const PrivateRouter = ({ children }) => {
+  const { user } = useAuth(); // Obtener el estado del usuario desde el contexto
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+  if (!user) {
+    // Si no hay usuario autenticado, redirige al login
+    return <Navigate to="/login" />;
   }
 
+  // Si el usuario está autenticado, renderiza los hijos (la página de tareas)
   return children;
-}
+};
+
+export default PrivateRouter;

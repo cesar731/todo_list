@@ -1,58 +1,41 @@
 // src/components/TaskForm.jsx
 import React, { useState } from 'react';
-import { saveTasksToLocalStorage } from '../utils/localStorage';
+import { useAuth } from '../context/AuthContext';
+import { saveTaskToLocalStorage } from '../utils/localStorage';
 
 const TaskForm = () => {
+  const { user } = useAuth();  // Obtener el usuario actual desde el contexto
   const [taskName, setTaskName] = useState('');
-  const [author, setAuthor] = useState('');
-  const [completed, setCompleted] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (!user) {
+      alert("Debes iniciar sesión primero");
+      return;
+    }
+
     const newTask = {
       id: Date.now(),
       name: taskName,
-      author: author,
-      completed: completed,
+      completed: false,
+      author: user.username,  // Usar el nombre del usuario logueado como autor
     };
 
-    const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
-    tasks.push(newTask);
-    saveTasksToLocalStorage(tasks);
-
+    saveTaskToLocalStorage(newTask);
     setTaskName('');
-    setAuthor('');
-    setCompleted(false);
   };
 
   return (
-    <div>
-      <h3>Crear Tarea</h3>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Nombre de la tarea"
-          value={taskName}
-          onChange={(e) => setTaskName(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Autor"
-          value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-        />
-        <label>
-          Completada:
-          <input
-            type="checkbox"
-            checked={completed}
-            onChange={() => setCompleted(!completed)}
-          />
-        </label>
-        <button type="submit">Crear Tarea</button>
-      </form>
-    </div>
+    <form onSubmit={handleSubmit}>
+      <input
+        type="text"
+        value={taskName}
+        onChange={(e) => setTaskName(e.target.value)}
+        placeholder="Nueva tarea"
+      />
+      <button type="submit">Agregar Tarea</button>
+    </form>
   );
 };
 

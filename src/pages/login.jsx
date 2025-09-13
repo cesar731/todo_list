@@ -1,38 +1,39 @@
-import { useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+// src/components/Login.jsx
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom'; // Asegúrate de usar useNavigate aquí
 
 export default function Login() {
-  const { login } = useAuth();
-  const [form, setForm] = useState({ username: '', password: '' })
-  const [error, setError] = useState('')
+  const { login } = useAuth(); // Obtener la función de login del contexto
+  const [form, setForm] = useState({ username: '', password: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate(); // Usamos useNavigate en lugar de useHistory
 
   const onChange = (e) => {
-    const { name, value } = e.target
-    setForm((f) => ({
-      ...f,
-      [name]: value,
-    }))
-  }
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
 
-  const onSubmit = (e) => {
-    e.preventDefault()
-    setError('')
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    const res = await login(form.username, form.password);
 
-    const res = login(form.username, form.password)
-
-    if (!res?.ok) setError(res?.message || 'No se pudo iniciar sesión')
-  }
+    if (res.ok) {
+      // Redirige a la página de tareas si el login es exitoso
+      navigate('/TasksPage'); // Asegúrate de que la ruta es '/TasksPage'
+    } else {
+      setError(res.message || 'No se pudo iniciar sesión');
+    }
+  };
 
   return (
     <div className="min-h-screen w-auto grid place-items-center bg-gray-100 p-4">
       <form
         onSubmit={onSubmit}
         className="bg-white rounded-2xl p-6 w-full max-w-sm shadow"
-        action=""
       >
-        <h1 className="text-2xl font-semibold mb-4 text-center">
-          INICIAR SESIÓN
-        </h1>
+        <h1 className="text-2xl font-semibold mb-4 text-center">INICIAR SESIÓN</h1>
         <label className="block mb-2">
           <span className="text-sm text-gray-600">Usuario</span>
           <input
@@ -41,7 +42,7 @@ export default function Login() {
             name="username"
             value={form.username}
             onChange={onChange}
-            placeholder="admin"
+            placeholder="admin o usuario"
           />
         </label>
         <label className="block mb-2">
@@ -53,20 +54,16 @@ export default function Login() {
             autoComplete="current-password"
             value={form.password}
             onChange={onChange}
-            placeholder="1234"
+            placeholder="Contraseña"
           />
         </label>
 
-        {error && (
-          <p className="text-red-600 text-sm mb-2">
-            {error}
-          </p>
-        )}
+        {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
 
         <button className="w-full rounded bg-blue-600 text-white py-2">
           LOGIN
         </button>
       </form>
     </div>
-  )
+  );
 }

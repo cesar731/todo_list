@@ -1,40 +1,69 @@
 // src/components/Login.jsx
-import React, { useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom'; // Asegúrate de usar useNavigate aquí
 
-const Login = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const history = useHistory();
+export default function Login() {
+  const { login } = useAuth(); // Obtener la función de login del contexto
+  const [form, setForm] = useState({ username: '', password: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate(); // Usamos useNavigate en lugar de useHistory
 
-  const handleSubmit = (e) => {
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
+
+  const onSubmit = async (e) => {
     e.preventDefault();
-    if (username && password) {
-      localStorage.setItem('username', username);
-      history.push('/tasks');
+    setError('');
+    const res = await login(form.username, form.password);
+
+    if (res.ok) {
+      // Redirige a la página de tareas si el login es exitoso
+      navigate('/TasksPage'); // Asegúrate de que la ruta es '/TasksPage'
+    } else {
+      setError(res.message || 'No se pudo iniciar sesión');
     }
   };
 
   return (
-    <div>
-      <h2>Login</h2>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Usuario"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Contraseña"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button type="submit">Login</button>
+    <div className="min-h-screen w-auto grid place-items-center bg-gray-100 p-4">
+      <form
+        onSubmit={onSubmit}
+        className="bg-white rounded-2xl p-6 w-full max-w-sm shadow"
+      >
+        <h1 className="text-2xl font-semibold mb-4 text-center">INICIAR SESIÓN</h1>
+        <label className="block mb-2">
+          <span className="text-sm text-gray-600">Usuario</span>
+          <input
+            className="mt-1 w-full border rounded p-2"
+            type="text"
+            name="username"
+            value={form.username}
+            onChange={onChange}
+            placeholder="admin o usuario"
+          />
+        </label>
+        <label className="block mb-2">
+          <span className="text-sm text-gray-600">Contraseña</span>
+          <input
+            className="mt-1 w-full border rounded p-2"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            value={form.password}
+            onChange={onChange}
+            placeholder="Contraseña"
+          />
+        </label>
+
+        {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
+
+        <button className="w-full rounded bg-blue-600 text-white py-2">
+          LOGIN
+        </button>
       </form>
     </div>
   );
-};
-
-export default Login;
+}
